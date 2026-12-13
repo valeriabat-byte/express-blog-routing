@@ -33,11 +33,29 @@ router.get('/:id', (req, res) => {
         }
     });*/
 
-    const post = posts.find(p => p.id === postId);
+    /*const post = posts.find(p => p.id === postId);
     if (!post) {
         res.status(404).json({ message: 'Post non trovato' });
     }
-    res.json(post);
+    res.json(post);*/
+
+    const sql = `SELECT posts.*, tags.label
+                FROM posts
+                JOIN post_tag ON posts.id = post_tag.post_id
+                JOIN tags ON post_tag.tag_id = tags.id
+                WHERE posts.id = ? `;                       //usiamo i backtick per andare a capo
+    connection.query(sql, [postId], (err, results) => {
+        if (err) {
+            res.status(500).json({ error: err.message });
+            return;
+        }
+        const { label, ...postData } = results[0];            //cosi facendo solo label viene escluso dalla copia
+        const post = {
+            ...postData,
+            tags: results.map(row => row.label)
+        };
+        res.json(post);
+    })
 });
 
 //creazione di un post
