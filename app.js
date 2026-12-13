@@ -2,6 +2,7 @@ const express = require(`express`);
 const postsRouter = require('./routers/posts');
 const notFound = require('./middleware/error404');
 const errorHandler = require('./middleware/error500');
+const connection = require('./config/db');
 
 const app = express();
 const port = 3000;

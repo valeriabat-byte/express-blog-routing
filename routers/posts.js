@@ -1,4 +1,5 @@
 const express = require('express');
+const connection = require('../config/db');
 
 const router = express.Router();
 
@@ -9,7 +10,14 @@ const posts = [
 
 //lettura dei post
 router.get('/', (req, res) => {
-    res.json(posts);
+    //res.json(posts);
+    connection.query('SELECT * FROM posts', (err, results) => {
+        if (err) {
+            res.status(500).json({ error: err.message });
+            return;
+        }
+        res.json(results);
+    });
 });
 
 router.get('/:id', (req, res) => {
