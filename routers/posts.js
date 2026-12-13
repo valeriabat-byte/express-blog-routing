@@ -11,7 +11,8 @@ const posts = [
 //lettura dei post
 router.get('/', (req, res) => {
     //res.json(posts);
-    connection.query('SELECT * FROM posts', (err, results) => {
+    const sql = 'SELECT * FROM posts';
+    connection.query(sql, (err, results) => {
         if (err) {
             res.status(500).json({ error: err.message });
             return;
