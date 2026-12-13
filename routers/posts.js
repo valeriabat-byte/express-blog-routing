@@ -49,6 +49,9 @@ router.get('/:id', (req, res) => {
             res.status(500).json({ error: err.message });
             return;
         }
+        if (results.length === 0) {
+            return res.status(404).json({ message: 'Post non trovato' });
+        }
         const { label, ...postData } = results[0];            //cosi facendo solo label viene escluso dalla copia
         const post = {
             ...postData,
@@ -86,21 +89,23 @@ router.put('/:id', (req, res) => {
 })
 
 //cancellazione di un post
-router.delete('/:id', (req, res) => {
+router.delete('/:id', (req, res, next) => {
     const postId = Number(req.params.id);
-    const post = posts.find(p => p.id === postId);
-
-    if (!post) {
-        res.status(404).json({ message: 'Post non trovato' });
+    if (!Number.isInteger(postId) || postId <= 0) {
+        return res.status(400).json({ message: 'ID post non valido' });
     }
 
-    const updatedPosts = posts.filter(p => p.id !== postId);
-    posts.length = 0;
-    posts.push(...updatedPosts);        //i tre puntini servono per passare singolarmente gli elementi a push
-
-    res.json({
-        message: 'Post eliminato',
-        posts: posts
+    const sql = `DELETE
+                FROM posts
+                WHERE id = ? `;
+    connection.query(sql, [postId], (err, post_del) => {
+        if (err) return next(err);
+        if (post_del.affectedRows === 0) {
+            return res.status(404).json({ message: 'Post not found' });
+        }
+        res.status(200).json({
+            message: `Post eliminato correttamente. Numero di post eliminati: ${post_del.affectedRows}`
+        });
     });
 });
 
